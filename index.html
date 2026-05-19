@@ -3,83 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NONI WORLD — Episode Production System</title>
+  <title>عالم نوني — Production System</title>
   <link rel="stylesheet" href="src/styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-  <div class="cloud-bg"></div>
-  <section id="loginView" class="login-view">
-    <div class="login-card glass-card">
-      <div class="brand-orb">✦</div>
-      <h1>عالم نوني</h1>
-      <p>Episode Production System — Master Lock Protected</p>
-      <div class="field"><label>Username</label><input id="loginUsername" autocomplete="username" placeholder="admin أو designer" /></div>
-      <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" /></div>
-      <div class="login-actions">
-        <button class="primary" id="loginBtn">دخول السيستم</button>
-        <button class="secondary" id="demoBtn">دخول Demo محلي</button>
-        <button class="ghost" id="forgotBtn" type="button">نسيت كلمة المرور؟</button>
-      </div>
-      <div class="login-note">
-        <b>Supabase Connected</b>
-        <span>الدخول بالـ Username، والربط الداخلي يتم على Supabase Auth.</span>
-      </div>
-      <small>مفاتيح Gemini لا توضع هنا أبدًا. مكانها Supabase Secrets فقط.</small>
-    </div>
-  </section>
-
-  <section id="appView" class="app hidden">
-    <aside class="sidebar glass-card">
-      <div class="logo-block"><div class="mini-noni">●</div><div><b>NONI WORLD</b><span>Creative Production Hub</span></div></div>
-      <button class="nav active" data-view="episodes">🏠 الحلقات</button>
-      <button class="nav" data-view="masterLocks">🔒 Master Locks</button>
-      <button class="nav" data-view="sources">🖼️ Sources</button>
-      <button class="nav" data-view="tasks">✅ Tasks</button>
-      <button class="nav" data-view="settings">⚙️ Settings</button>
-      <div class="role-card"><span>Role</span><b id="roleLabel">Admin</b></div>
-      <button class="danger ghost" id="logoutBtn">خروج</button>
-    </aside>
-
-    <main class="main">
-      <header class="topbar glass-card">
-        <div><h2 id="pageTitle">الحلقات</h2><p id="pageSub">إدارة حلقات نوني من القصة حتى الصورة النهائية</p></div>
-        <div class="top-actions">
-          <input id="globalSearch" class="search" placeholder="بحث..." />
-          <button class="primary admin-only" id="addEpisodeBtn">+ إضافة حلقة</button>
-        </div>
-      </header>
-
-      <section id="episodes" class="view-grid view"></section>
-
-      <section id="episodeDetail" class="view hidden">
-        <div class="detail-head glass-card">
-          <button class="secondary" id="backEpisodes">← رجوع</button>
-          <div><h2 id="episodeTitle"></h2><p id="episodeDesc"></p></div>
-          <span id="episodeStatus" class="pill">draft</span>
-        </div>
-        <nav class="tabs glass-card">
-          <button class="tab active" data-tab="story">القصة كاملة</button>
-          <button class="tab" data-tab="characters">الشخصيات</button>
-          <button class="tab" data-tab="scenes">المشاهد</button>
-          <button class="tab" data-tab="prompts">البرومبتات</button>
-          <button class="tab" data-tab="generate">توليد المشاهد</button>
-          <button class="tab" data-tab="episodeTasks">التاسكات</button>
-          <button class="tab" data-tab="conversations">المحادثات</button>
-          <button class="tab" data-tab="episodeSources">المراجع</button>
-        </nav>
-        <div id="tabContent" class="tab-content"></div>
-      </section>
-
-      <section id="masterLocks" class="view hidden"></section>
-      <section id="sources" class="view hidden"></section>
-      <section id="tasks" class="view hidden"></section>
-      <section id="settings" class="view hidden"></section>
-    </main>
-  </section>
-
-  <dialog id="modal"><form method="dialog" class="modal-card"><div id="modalBody"></div></form></dialog>
-  <div id="toast" class="toast"></div>
+  <div class="sky-bg"><span></span><span></span><span></span><span></span></div>
+  <main id="app"></main>
+  <template id="iconPack">
+    <span class="toon-icon">✦</span>
+  </template>
+  <script src="src/config.js"></script>
   <script type="module" src="src/app.js"></script>
 </body>
 </html>

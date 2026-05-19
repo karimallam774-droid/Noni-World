@@ -1,15 +1,27 @@
-import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY') || 'AIzaSyCgyiWhs7-Aoj9L8mkXWvRH59bezWgA4-4';
-const cors = { 'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type' };
+// Supabase Edge Function: analyze-story
+import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS'
+};
 serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
-  const { episode, locks } = await req.json();
-    const prompt = `You are NONI WORLD strict episode analyzer. Return ONLY valid JSON with {"scenes":[{"scene_number":1,"title":"...","description":"...","emotion":"happy|excited|thinking|sad|scared|danger|surprised|sleepy|curious|proud|confused"}]}. Keep Noni/Moka/house/world locked. Story:\n${episode?.full_story || ''}\nLocks:\n${JSON.stringify(locks)}`;
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }], generationConfig:{ responseMimeType:'application/json' } })
-  });
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{"scenes":[]}';
-  return new Response(text, { headers:{...cors,'Content-Type':'application/json'} });
+  try {
+    const apiKey = Deno.env.get('GEMINI_API_KEY');
+    if (!apiKey) throw new Error('Missing GEMINI_API_KEY secret');
+    const { story } = await req.json();
+    if (!story) throw new Error('Missing story');
+    const prompt = `Split this Arabic Noni World story into strict production scenes. Return JSON only: {"scenes":[{"title":"","emotion":"","description":"","prompt":""}]}.
+Rules: preserve Noni design, short visible fur, Moka smaller, Noni house and cloud world continuity. Story:\n${story}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+    const j = await r.json();
+    const txt = j?.candidates?.[0]?.content?.parts?.map((p:any)=>p.text || '').join('') || '';
+    const cleaned = txt.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+    return new Response(JSON.stringify(parsed), { headers: { ...cors, 'Content-Type': 'application/json' } });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: String(e?.message || e) }), { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } });
+  }
 });
